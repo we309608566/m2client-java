@@ -2,6 +2,7 @@ package org.jootnet.m2client.texture.internal;
 
 import java.io.File;
 import java.util.Collections;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,7 @@ public final class Textures {
 	 * @return 图片库对象
 	 */
 	static final ImageLibrary get(String libName) {
+        synchronized (libraries) {
 		if(libraries.containsKey(libName))
 			return libraries.get(libName);
 		try{
@@ -55,6 +57,8 @@ public final class Textures {
 			ex.printStackTrace();
 			return null;
 		}
+        }
+
 	}
 
 	private static Object tex_locker = new Object();
@@ -76,7 +80,7 @@ public final class Textures {
 						if(!l.update())
 							allDone = false;
 					}
-					if(allDone) break;
+					if(allDone) { updateThread = null; return; }
 					updateThread = null;
 					try {
 						Thread.sleep(15);
@@ -111,63 +115,47 @@ public final class Textures {
 	 * @see #isTextureInLoad(String, int)
 	 * @see #isTextureInCache(String, int)
 	 */
+	private static TextureLoader loaderFor(String dataFileName) {
+		for (TextureLoader loader : texLoaders)
+			if (loader.getDataFileName().equals(dataFileName)) return loader;
+		TextureLoader loader = new TextureLoader(dataFileName);
+		texLoaders.add(loader);
+		return loader;
+	}
+
+	private static void startUpdateThread() {
+		if (updateThread == null) {
+			updateThread = new UpdateThread();
+			updateThread.start();
+		}
+	}
+
 	public static void loadTextureAsync(String dataFileName, int index) {
 		synchronized (tex_locker) {
-			TextureLoader loader = null;
-			boolean containFlag = false;
-			for(TextureLoader l : texLoaders) {
-				if(l.getDataFileName().equals(dataFileName)) {
-					containFlag = true;
-					loader = l;
-					break;
-				}
-			}
-			if(!containFlag) {
-				loader = new TextureLoader(dataFileName);
-				texLoaders.add(loader);
-			}
-			loader.load(index);
-			if(updateThread == null)
-				(updateThread = new UpdateThread()).start();
+			String key = buildKey(dataFileName, index);
+			if (textures.containsKey(key) || !loadings.add(key)) return;
+			loaderFor(dataFileName).load(index);
+			startUpdateThread();
 		}
 	}
-	/**
-	 * 异步读取多张张纹理到缓存
-	 * <br>
-	 * 需要获取这张纹理的话请使用{@link #getTextureFromCache(String, int) getTextureFromCache}函数
-	 * 
-	 * @param dataFileName
-	 * 		纹理所在图片库名称
-	 * @param index数组
-	 * 		纹理索引
-	 * @see #isTextureInLoad(String, int)
-	 * @see #isTextureInCache(String, int)
-	 */
+
 	public static void loadTextureAsync(String dataFileName, List<Integer> index) {
-		if(index == null || index.isEmpty()) return;
-		Collections.sort(index); // 加大预读命中率，顺序读
+		if (index == null || index.isEmpty()) return;
+		List<Integer> sorted = new ArrayList<Integer>(index);
+		Collections.sort(sorted);
 		synchronized (tex_locker) {
 			TextureLoader loader = null;
-			boolean containFlag = false;
-			for(TextureLoader l : texLoaders) {
-				if(l.getDataFileName().equals(dataFileName)) {
-					containFlag = true;
-					loader = l;
-					break;
-				}
-			}
-			if(!containFlag) {
-				loader = new TextureLoader(dataFileName);
-				texLoaders.add(loader);
-			}
-			for(int idx : index) {
+			for (Integer idx : sorted) {
+				if (idx == null) continue;
+				String key = buildKey(dataFileName, idx);
+				if (textures.containsKey(key) || !loadings.add(key)) continue;
+				if (loader == null) loader = loaderFor(dataFileName);
 				loader.load(idx);
 			}
-			if(updateThread == null)
-				(updateThread = new UpdateThread()).start();
+			if (loader != null) startUpdateThread();
 		}
 	}
-	
+
 	/**
 	 * 立即获取某张纹理
 	 * <br>

@@ -28,7 +28,8 @@ final class TextureLoadingTask implements Callable<Texture> {
 	
 	@Override
 	public Texture call() throws Exception {
-		return Textures.get(loader.getDataFileName()).tex(index);
+		ImageLibrary library = Textures.get(loader.getDataFileName());
+		return library == null ? Texture.EMPTY : library.tex(index);
 	}
 	
 	boolean update() {
@@ -38,8 +39,11 @@ final class TextureLoadingTask implements Callable<Texture> {
 		else if (loadFuture.isDone()) {
 			try {
 				Textures.putTexture(loader.getDataFileName(), index, loadFuture.get());
-			} catch (InterruptedException | ExecutionException e) {
-				// TODO 可能的异常处理？上抛？通知？
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				Textures.putTexture(loader.getDataFileName(), index, Texture.EMPTY);
+			} catch (ExecutionException e) {
+				Textures.putTexture(loader.getDataFileName(), index, Texture.EMPTY);
 			}
 			return true;
 		}
