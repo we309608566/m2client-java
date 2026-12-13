@@ -107,4 +107,28 @@ public class AssetDecoderSmokeTest {
         assertRgb(t,new byte[]{(byte)248,0,0,0,(byte)252,0});
     }
 
+
+    @Test public void asyncLoaderDeduplicatesAndRestartsAfterQueueDrains() throws Exception {
+        Path root=root("mir2-async"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("AsyncTiles.WIL")))) {
+            header(o,44); i32(o,2); i32(o,256); i32(o,0); i32(o,0);
+            u16(o,1); u16(o,1); u16(o,0); u16(o,0); o.write(new byte[]{0,0,0,0});
+            u16(o,1); u16(o,1); u16(o,0); u16(o,0); o.write(new byte[]{0,0,0,1});
+        }
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("AsyncTiles.WIX")))) {
+            header(o,44); i32(o,2); i32(o,60); i32(o,72);
+        }
+        Textures.loadTextureAsync("AsyncTiles",0);
+        Textures.loadTextureAsync("AsyncTiles",0);
+        long deadline=System.currentTimeMillis()+5000;
+        while(!Textures.isTextureInCache("AsyncTiles",0) && System.currentTimeMillis()<deadline) Thread.sleep(10);
+        assertTrue("first async frame should finish",Textures.isTextureInCache("AsyncTiles",0));
+        Textures.loadTextureAsync("AsyncTiles",1);
+        deadline=System.currentTimeMillis()+5000;
+        while(!Textures.isTextureInCache("AsyncTiles",1) && System.currentTimeMillis()<deadline) Thread.sleep(10);
+        assertTrue("worker must restart for later requests",Textures.isTextureInCache("AsyncTiles",1));
+        assertFalse(Textures.isTextureInLoad("AsyncTiles",0));
+        assertFalse(Textures.isTextureInLoad("AsyncTiles",1));
+    }
+
 }
