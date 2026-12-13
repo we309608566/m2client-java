@@ -10,9 +10,9 @@ import org.junit.Test;
 
 /** Synthetic fixtures exercise the original WIL/WIX, WIS and WZL/WZX readers. */
 public class AssetDecoderSmokeTest {
-    private static void u16(DataOutputStream o,int v)throws IOException{o.writeByte(v&255);o.writeByte((v>>>8)&255);}
-    private static void i32(DataOutputStream o,int v)throws IOException{o.writeByte(v&255);o.writeByte((v>>>8)&255);o.writeByte((v>>>16)&255);o.writeByte((v>>>24)&255);}
-    private static void header(DataOutputStream o,int n)throws IOException{for(int i=0;i<n;i++)o.writeByte(0);}
+    private static void u16(DataOutput o,int v)throws IOException{o.writeByte(v&255);o.writeByte((v>>>8)&255);}
+    private static void i32(DataOutput o,int v)throws IOException{o.writeByte(v&255);o.writeByte((v>>>8)&255);o.writeByte((v>>>16)&255);o.writeByte((v>>>24)&255);}
+    private static void header(DataOutput o,int n)throws IOException{for(int i=0;i<n;i++)o.writeByte(0);}
     private Path root(String prefix)throws IOException{return Files.createTempDirectory(prefix);}
     private void setDataDir(Path root){System.setProperty("org.jootnet.m2client.data.dir",root.resolve("data").toString());}
     private void assertPalettePixels(Texture t) {
@@ -24,25 +24,25 @@ public class AssetDecoderSmokeTest {
 
     @Test public void readsWilWix8BitAndCaseInsensitivePair() throws Exception {
         Path root=root("mir2-wil"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
-        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Tiles.WIL")))) {
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("WilTiles.WIL")))) {
             header(o,44); i32(o,1); i32(o,256); i32(o,0); i32(o,0);
             u16(o,2); u16(o,1); u16(o,0); u16(o,0); o.write(new byte[]{0,0,0,1});
         }
-        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Tiles.WIX")))) {
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("WilTiles.WIX")))) {
             header(o,44); i32(o,1); i32(o,60);
         }
-        Texture t=Textures.getTextureImmediately("Tiles",0);
+        Texture t=Textures.getTextureImmediately("WilTiles",0);
         assertPalettePixels(t);
     }
 
     @Test public void readsWisRleFree8BitAndCaseInsensitiveExtension() throws Exception {
         Path root=root("mir2-wis"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
-        try(RandomAccessFile f=new RandomAccessFile(data.resolve("Tiles.WIS").toFile(),"rw")) {
+        try(RandomAccessFile f=new RandomAccessFile(data.resolve("WisTiles.WIS").toFile(),"rw")) {
             f.setLength(512+14+12); f.seek(512);
-            f.writeByte(0); u16(f,2); u16(f,1); u16(f,4); u16(f,5); f.write(new byte[3]); f.write(new byte[]{0,1});
+            f.writeByte(0); f.write(new byte[3]); u16(f,2); u16(f,1); u16(f,4); u16(f,5); f.write(new byte[]{0,1});
             f.seek(512+14); i32(f,512); i32(f,14); i32(f,0);
         }
-        Texture t=Textures.getTextureImmediately("Tiles",0);
+        Texture t=Textures.getTextureImmediately("WisTiles",0);
         assertPalettePixels(t); assertEquals(4,t.getOffsetX()); assertEquals(5,t.getOffsetY());
     }
 
@@ -51,13 +51,13 @@ public class AssetDecoderSmokeTest {
         ByteArrayOutputStream packedBytes=new ByteArrayOutputStream();
         try(DeflaterOutputStream z=new DeflaterOutputStream(packedBytes)){z.write(new byte[]{0,0,0,1});}
         byte[] packed=packedBytes.toByteArray();
-        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Tiles.WZL")))) {
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("WzlTiles.WZL")))) {
             header(o,48); o.writeByte(0); header(o,3); u16(o,2); u16(o,1); u16(o,3); u16(o,0xfffe); i32(o,packed.length); o.write(packed);
         }
-        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Tiles.WZX")))) {
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("WzlTiles.WZX")))) {
             header(o,44); i32(o,1); i32(o,48);
         }
-        Texture t=Textures.getTextureImmediately("Tiles",0);
+        Texture t=Textures.getTextureImmediately("WzlTiles",0);
         assertPalettePixels(t); assertEquals(3,t.getOffsetX()); assertEquals(-2,t.getOffsetY());
     }
 }
