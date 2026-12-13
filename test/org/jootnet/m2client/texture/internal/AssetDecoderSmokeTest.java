@@ -60,4 +60,51 @@ public class AssetDecoderSmokeTest {
         Texture t=Textures.getTextureImmediately("WzlTiles",0);
         assertPalettePixels(t); assertEquals(3,t.getOffsetX()); assertEquals(-2,t.getOffsetY());
     }
+
+    private void assertRgb(Texture t, byte[] expected) {
+        assertNotNull(t); assertFalse(t.empty()); assertArrayEquals(expected,t.getRawData());
+    }
+
+    @Test public void readsWilWix16BitRgb565() throws Exception {
+        Path root=root("mir2-wil16"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Wil16.WIL")))) {
+            header(o,44); i32(o,1); i32(o,65536);
+            u16(o,2); u16(o,1); u16(o,0); u16(o,0);
+            o.write(new byte[]{0, (byte)0xf8, (byte)0xe0, 0x07});
+        }
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Wil16.WIX")))) {
+            header(o,44); i32(o,1); i32(o,52);
+        }
+        Texture t=Textures.getTextureImmediately("Wil16",0);
+        assertEquals(2,t.getWidth()); assertEquals(1,t.getHeight());
+        assertRgb(t,new byte[]{(byte)248,0,0,0,(byte)252,0});
+    }
+
+    @Test public void readsWisRunLengthEncodedPixels() throws Exception {
+        Path root=root("mir2-wis-rle"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
+        try(RandomAccessFile f=new RandomAccessFile(data.resolve("WisRle.WIS").toFile(),"rw")) {
+            f.setLength(512+16+12); f.seek(512);
+            f.writeByte(1); f.write(new byte[3]); u16(f,2); u16(f,1); u16(f,0); u16(f,0);
+            f.write(new byte[]{0,2,0,1});
+            f.seek(512+16); i32(f,512); i32(f,16); i32(f,0);
+        }
+        assertPalettePixels(Textures.getTextureImmediately("WisRle",0));
+    }
+
+    @Test public void readsWzlZlib16BitRgb565() throws Exception {
+        Path root=root("mir2-wzl16"); Path data=Files.createDirectories(root.resolve("Data")); setDataDir(root);
+        ByteArrayOutputStream packedBytes=new ByteArrayOutputStream();
+        try(DeflaterOutputStream z=new DeflaterOutputStream(packedBytes)){z.write(new byte[]{0,(byte)0xf8,(byte)0xe0,0x07});}
+        byte[] packed=packedBytes.toByteArray();
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Wzl16.WZL")))) {
+            header(o,48); o.writeByte(5); header(o,3); u16(o,2); u16(o,1); u16(o,0); u16(o,0); i32(o,packed.length); o.write(packed);
+        }
+        try(DataOutputStream o=new DataOutputStream(Files.newOutputStream(data.resolve("Wzl16.WZX")))) {
+            header(o,44); i32(o,1); i32(o,48);
+        }
+        Texture t=Textures.getTextureImmediately("Wzl16",0);
+        assertEquals(2,t.getWidth()); assertEquals(1,t.getHeight());
+        assertRgb(t,new byte[]{(byte)248,0,0,0,(byte)252,0});
+    }
+
 }
