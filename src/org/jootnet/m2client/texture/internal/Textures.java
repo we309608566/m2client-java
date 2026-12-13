@@ -73,19 +73,22 @@ public final class Textures {
 		
 		@Override
 		public void run() {
-			while(true) {
+			while (true) {
 				synchronized (tex_locker) {
 					boolean allDone = true;
-					for(TextureLoader l : texLoaders) {
-						if(!l.update())
-							allDone = false;
+					for (TextureLoader loader : texLoaders) {
+						if (!loader.update()) allDone = false;
 					}
-					if(allDone) { updateThread = null; return; }
-					updateThread = null;
-					try {
-						Thread.sleep(15);
-					} catch (InterruptedException e) {
+					if (allDone) {
+						updateThread = null;
+						return;
 					}
+				}
+				try {
+					Thread.sleep(15);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return;
 				}
 			}
 		}
