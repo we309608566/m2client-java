@@ -77,7 +77,7 @@ public final class MainActivity extends Activity {
     }
     private final class GameSurface extends SurfaceView implements SurfaceHolder.Callback,Runnable {
         private volatile boolean running; private Thread thread; private Map map;
-        private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG); private Bitmap bitmap; private Texture lastTexture;
+        private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG); private Bitmap bitmap; private int[] pixels;
         private final Rect dst=new Rect(); private long lastNs=System.nanoTime(); private int frames; private long fpsStart=lastNs; private int fps;
         private final GraphicsContext ctx=new GraphicsContext(){
             public int getWidth(){return Math.max(1,getHolder().getSurfaceFrame().width());}
@@ -95,7 +95,7 @@ public final class MainActivity extends Activity {
         public void surfaceDestroyed(SurfaceHolder h){pause();if(bitmap!=null){bitmap.recycle();bitmap=null;}}
         public void run(){
             while(running){long now=System.nanoTime(); if(now-fpsStart>=1000000000L){fps=frames;frames=0;fpsStart=now;} frames++;
-                Canvas c=null; try{c=getHolder().lockCanvas();if(c!=null){c.drawColor(Color.BLACK);Map current=map;if(current!=null){current.adjust(ctx);Texture t=current.content();if(t!=null&&!t.empty()){if(t!=lastTexture||bitmap==null||t.dirty()){if(bitmap!=null)bitmap.recycle();byte[] raw=t.getRawData();int w=t.getWidth(),h=t.getHeight();int[] px=new int[w*h];for(int i=0,p=0;i<px.length;i++){int r=raw[p++]&255,g=raw[p++]&255,b=raw[p++]&255;px[i]=0xff000000|(r<<16)|(g<<8)|b;}bitmap=Bitmap.createBitmap(px,w,h,Bitmap.Config.ARGB_8888);lastTexture=t;}if(bitmap!=null){float sx=c.getWidth()/(float)bitmap.getWidth(),sy=c.getHeight()/(float)bitmap.getHeight();float scale=Math.min(sx,sy);int dw=(int)(bitmap.getWidth()*scale),dh=(int)(bitmap.getHeight()*scale);dst.set((c.getWidth()-dw)/2,(c.getHeight()-dh)/2,(c.getWidth()+dw)/2,(c.getHeight()+dh)/2);c.drawBitmap(bitmap,null,dst,paint);}}}}}catch(Throwable e){android.util.Log.e("M2Client","render failed",e);}finally{if(c!=null)getHolder().unlockCanvasAndPost(c);}
+                Canvas c=null; try{c=getHolder().lockCanvas();if(c!=null){c.drawColor(Color.BLACK);Map current=map;if(current!=null){current.adjust(ctx);Texture t=current.content();if(t!=null&&!t.empty()){int w=t.getWidth(),h=t.getHeight();if(bitmap==null||bitmap.getWidth()!=w||bitmap.getHeight()!=h){if(bitmap!=null)bitmap.recycle();bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);pixels=new int[w*h];}byte[] raw=t.getRawData();for(int i=0,p=0;i<pixels.length;i++){int r=raw[p++]&255,g=raw[p++]&255,b=raw[p++]&255;pixels[i]=0xff000000|(r<<16)|(g<<8)|b;}bitmap.setPixels(pixels,0,w,0,0,w,h);float sx=c.getWidth()/(float)w,sy=c.getHeight()/(float)h;float scale=Math.min(sx,sy);int dw=(int)(w*scale),dh=(int)(h*scale);dst.set((c.getWidth()-dw)/2,(c.getHeight()-dh)/2,(c.getWidth()+dw)/2,(c.getHeight()+dh)/2);c.drawBitmap(bitmap,null,dst,paint);}}}}catch(Throwable e){android.util.Log.e("M2Client","render failed",e);}finally{if(c!=null)getHolder().unlockCanvasAndPost(c);}
                 long elapsed=System.nanoTime()-now;long sleep=16666666L-elapsed;if(sleep>0)try{Thread.sleep(sleep/1000000L,(int)(sleep%1000000L));}catch(InterruptedException ignored){}
             }
         }
