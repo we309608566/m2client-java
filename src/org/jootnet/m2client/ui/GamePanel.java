@@ -10,6 +10,8 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 import org.jootnet.m2client.graphics.GraphicsContext;
+import org.jootnet.m2client.texture.Texture;
+import org.jootnet.m2client.ui.AwtTextureAdapter;
 import org.jootnet.m2client.map.Map;
 
 public class GamePanel extends JPanel implements ActionListener {
@@ -101,7 +103,7 @@ public class GamePanel extends JPanel implements ActionListener {
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		if(map.adjust(ctx)) {
-			g.drawImage(map.content().toBufferedImage(false), map.offsetX(), map.offsetY(), null);
+			g.drawImage(AwtTextureAdapter.toBufferedImage(map.content(), false), map.offsetX(), map.offsetY(), null);
 		}
 	}
 }

@@ -1,14 +1,6 @@
 package org.jootnet.m2client.texture;
 
-import java.awt.Point;
-import java.awt.Transparency;
-import java.awt.color.ColorSpace;
-import java.awt.image.BufferedImage;
-import java.awt.image.ComponentColorModel;
-import java.awt.image.DataBuffer;
-import java.awt.image.DataBufferByte;
-import java.awt.image.Raster;
-import java.awt.image.WritableRaster;
+import org.jootnet.m2client.util.IntPoint;
 
 import org.jootnet.m2client.util.SDK;
 
@@ -17,7 +9,7 @@ import org.jootnet.m2client.util.SDK;
  * 使用三字节sRGB方式存放色彩数据<br>
  * 图片不支持透明色，背景为黑色<br>
  * 使用双缓冲加速图像处理<br>
- * 此图片与{@link BufferedImage}相互转换
+ * 此图片与{@link platform image}相互转换
  * 
  * @author johness
  */
@@ -28,19 +20,6 @@ public final class Texture implements Cloneable {
 	 * 空图片
 	 */
 	public static final Texture EMPTY = new Texture(new byte[]{SDK.palletes[EMPTY_COLOR_INDEX][1],SDK.palletes[EMPTY_COLOR_INDEX][2],SDK.palletes[EMPTY_COLOR_INDEX][3]}, (short)1, (short)1);
-	/**
-	 * 空BufferedImage图片
-	 */
-	public static final BufferedImage EMPTY_BUFFEREDIMAGE;
-	
-	static {
-		EMPTY_BUFFEREDIMAGE = new BufferedImage(1, 1, BufferedImage.TYPE_4BYTE_ABGR);
-		byte[] cls = ((DataBufferByte)EMPTY_BUFFEREDIMAGE.getRaster().getDataBuffer()).getData();
-		cls[0] = SDK.palletes[EMPTY_COLOR_INDEX][0];
-		cls[1] = SDK.palletes[EMPTY_COLOR_INDEX][1];
-		cls[2] = SDK.palletes[EMPTY_COLOR_INDEX][2];
-		cls[3] = SDK.palletes[EMPTY_COLOR_INDEX][3];
-	}
 	
 	private byte[] pixels;
 	private short width;
@@ -143,10 +122,10 @@ public final class Texture implements Cloneable {
 	/**
 	 * 判断当前图片是否被修改过<br>
 	 * 当前函数返回之后，图片会被置为未修改，即下次调用会返回false<br>
-	 * 一般与{@link #toBufferedImage(boolean)}配合使用，判定时机
+	 * 一般与{@link #platform image adapter}配合使用，判定时机
 	 * 
 	 * @return 上次调用此函数之后图片是否被修改过
-	 * @see #toBufferedImage(boolean)
+	 * @see #platform image adapter
 	 */
 	public final boolean dirty() {
 		synchronized (proc_locker) {
@@ -241,86 +220,23 @@ public final class Texture implements Cloneable {
 	}
 	
 	/**
-	 * 将图片数据转换为{@link BufferedImage}对象<br>
+	 * 将图片数据转换为{@link platform image}对象<br>
 	 * 默认不支持Alpha通道，因为从图像算法角度讲是没有“透明色”概念的，只有在两张图片叠加时才有意义<br>
-	 * 如果需要在图片中将特定颜色置为透明，则使用{@link #toBufferedImageTransparent(byte, byte, byte)}
+	 * 如果需要在图片中将特定颜色置为透明，则使用{@link #toplatform imageTransparent(byte, byte, byte)}
 	 * 
 	 * @param disaposable
 	 * 		结果是否是一次性的<br>
-	 * 		当此值只为false时返回结果中的BufferedImage中图片数据是与当前对象使用同一个字节数组<br>
+	 * 		当此值只为false时返回结果中的platform image中图片数据是与当前对象使用同一个字节数组<br>
 	 * 		对当前对象的任何操作都会影响到函数返回的图片展示，甚至可能在多线程中出现图片撕裂<br>
 	 * 		因此，除非你认为自己头脑是清晰的，否则请传递true<br>
 	 * 		理论上，传递false的函数调用，调用一次和多次效果都是一样的，传递true的调用则需要通过{@link #dirty()}进行时机判断
 	 * 
-	 * @return 图片数据对应的{@link BufferedImage}对象
+	 * @return 图片数据对应的{@link platform image}对象
 	 * 
-	 * @see #toBufferedImageTransparent(byte, byte, byte)
+	 * @see #toplatform imageTransparent(byte, byte, byte)
 	 * @see #dirty()
-	 * @see DataBufferByte
+	 * @see pixel buffer
 	 */
-	public final BufferedImage toBufferedImage(boolean disaposable) {
-		if(empty())
-			return EMPTY_BUFFEREDIMAGE;
-		synchronized (proc_locker) {
-			byte[] _pixels = null;
-			if(!disaposable) {
-				_pixels = pixels;
-			} else {
-				_pixels = new byte[pixels.length];
-				System.arraycopy(pixels, 0, _pixels, 0, pixels.length);
-			}
-			// 将byte[]转为DataBufferByte用于后续创建BufferedImage对象
-	        DataBufferByte dataBuffer = new DataBufferByte(_pixels, pixels.length);
-	        // sRGB色彩空间对象
-	        ColorSpace cs = ColorSpace.getInstance(ColorSpace.CS_sRGB);
-	        int[] nBits = {8, 8, 8};
-	        int[] bOffs = {0, 1, 2};
-	        ComponentColorModel colorModel = new ComponentColorModel(cs, nBits, false, false,
-	                                             Transparency.OPAQUE,
-	                                             DataBuffer.TYPE_BYTE);        
-	        WritableRaster raster = Raster.createInterleavedRaster(dataBuffer, width, height, width*3, 3, bOffs, null);
-	        return new BufferedImage(colorModel,raster,false,null);
-		}
-	}
-	
-	/**
-	 * 将图片数据转换为{@link BufferedImage}对象<br>
-	 * 如果不需要设置透明色，则使用{@link #toBufferedImage(boolean)}<br>
-	 * 此函数不会将返回值存入缓存，是一次性的
-	 * 
-	 * @param r
-	 * 		透明色R分量
-	 * @param g
-	 * 		透明色G分量
-	 * @param b
-	 * 		透明色B分量
-	 * @return 将指定颜色置为透明色的BufferedImage
-	 * 
-	 * @see #toBufferedImage(boolean)
-	 */
-	public final BufferedImage toBufferedImageTransparent(byte r, byte g, byte b) {
-		if(empty())
-			return EMPTY_BUFFEREDIMAGE;
-		synchronized (proc_locker) {
-			BufferedImage bi = new BufferedImage(width, height, BufferedImage.TYPE_4BYTE_ABGR);
-			DataBufferByte dataBuffer = (DataBufferByte)bi.getRaster().getDataBuffer();
-			byte[] _pixels = dataBuffer.getData();
-			for(int h = 0; h < height; ++h) {
-				for(int w = 0; w < width; ++w) {
-					byte _r = pixels[(w + h * width) * 3];
-					byte _g = pixels[(w + h * width) * 3 + 1];
-					byte _b = pixels[(w + h * width) * 3 + 2];
-					byte _a = _r == r && _g == g && _b == b ? 0 : (byte)255;
-					_pixels[(w + h * width) * 4] = _a;
-					_pixels[(w + h * width) * 4 + 1] = _b;
-					_pixels[(w + h * width) * 4 + 2] = _g;
-					_pixels[(w + h * width) * 4 + 3] = _r;
-				}
-			}
-			return bi;
-		}
-	}
-	
 	/**
 	 * 清除图片色彩数据<br>
 	 * 清除图片全部色彩数据<br>
@@ -571,7 +487,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
 	 */
-	public final void blendNormal(Texture tar, Point loc, float alpha) {
+	public final void blendNormal(Texture tar, IntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -627,7 +543,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendNormal(Texture, Point, float)
 	 */
-	public final void blendNormalTransparent(Texture tar, Point loc, float alpha, byte r, byte g, byte b) {
+	public final void blendNormalTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -682,7 +598,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, Point loc, float alpha) {
+	public final void blendAdd(Texture tar, IntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -736,7 +652,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendAddTransparent(Texture, Point, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, Point loc) {
+	public final void blendAdd(Texture tar, IntPoint loc) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -798,7 +714,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendAdd(Texture, Point, float)
 	 */
-	public final void blendAddTransparent(Texture tar, Point loc, float alpha, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -858,7 +774,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
 	 * @see #blendAdd(Texture, Point)
 	 */
-	public final void blendAddTransparent(Texture tar, Point loc, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntPoint loc, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {

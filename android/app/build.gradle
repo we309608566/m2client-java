@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mir2.android'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.mir2.android'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.0.1'
+    }
+    sourceSets {
+        main.java.srcDirs += ['../../src']
+        main.java.exclude 'Main.java'
+        main.java.exclude 'org/jootnet/m2client/ui/GamePanel.java'
+        main.java.exclude 'org/jootnet/m2client/ui/AwtTextureAdapter.java'
+    }
+}
