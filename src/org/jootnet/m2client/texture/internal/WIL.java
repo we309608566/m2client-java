@@ -8,6 +8,7 @@ import java.nio.ByteOrder;
 import org.jootnet.m2client.texture.Texture;
 import org.jootnet.m2client.util.BinaryReader;
 import org.jootnet.m2client.util.SDK;
+import org.jootnet.m2client.util.ResourceFiles;
 
 /**
  * 热血传奇2WIL图片库
@@ -58,12 +59,12 @@ final class WIL implements ImageLibrary {
     private Object wil_locker = new Object();
     
     WIL(String wilPath) {
-		File f_wil = new File(wilPath);
+		File f_wil = ResourceFiles.resolve(new File(wilPath));
 		if(!f_wil.exists()) return;
 		if(!f_wil.isFile()) return;
 		if(!f_wil.canRead()) return;
     	try {
-        	String wixPath = SDK.changeFileExtension(wilPath, "wix");
+        	String wixPath = ResourceFiles.resolve(SDK.changeFileExtension(wilPath, "wix")).getPath();
         	boolean wilOnlyMode = false;
     		File f_wix = new File(wixPath);
     		if(GLOBAL_ONLYWIL_MODE || !f_wix.exists()) {

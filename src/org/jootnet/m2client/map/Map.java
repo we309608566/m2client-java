@@ -169,8 +169,8 @@ public abstract class Map implements Drawable {
 			// 绘制区域右下角为地图块第几列
 			// 将绘制区域向右移动，保证对象层不缺失
 			twe = (short) (tws + gw / PIXEL_WIDTH_PER_TILE + EXTEND_RIGHT);
-			if(the > info.getWidth())
-				the = info.getWidth();
+			if(twe > info.getWidth())
+				twe = (short) info.getWidth();
 			// 绘制区域右下角为地图块第几行
 			// 将绘制区域向下延伸，保证对象层不缺失
 			the = (short) (ths + gh / PIXEL_HEIGHT_PER_TILE + EXTEND_BOTTOM);
@@ -239,9 +239,9 @@ public abstract class Map implements Drawable {
 						}
 					}
 					if (mti.isHasMid()) {
-						Texture tex = Textures.getTextureFromCache("SmTiles", mti.getBngImgIdx());
+						Texture tex = Textures.getTextureFromCache("SmTiles", mti.getMidImgIdx());
 						if(tex == null) {
-							smTileIdx.add((int) mti.getBngImgIdx());
+							smTileIdx.add((int) mti.getMidImgIdx());
 						} else {
 							mapBaseTex.blendNormal(tex, new Point(cpx, cpy), 1);
 						}

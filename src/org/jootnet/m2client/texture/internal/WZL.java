@@ -11,6 +11,7 @@ import java.util.zip.InflaterInputStream;
 import org.jootnet.m2client.texture.Texture;
 import org.jootnet.m2client.util.BinaryReader;
 import org.jootnet.m2client.util.SDK;
+import org.jootnet.m2client.util.ResourceFiles;
 
 /**
  * 热血传奇2WZL图片库
@@ -56,12 +57,12 @@ final class WZL implements ImageLibrary {
     private Object wzl_locker = new Object();
     
     WZL(String wzlPath) {
-    	String wzxPath = SDK.changeFileExtension(wzlPath, "wzx");
+    	String wzxPath = ResourceFiles.resolve(SDK.changeFileExtension(wzlPath, "wzx")).getPath();
 		File f_wzx = new File(wzxPath);
 		if(!f_wzx.exists()) return;
 		if(!f_wzx.isFile()) return;
 		if(!f_wzx.canRead()) return;
-		File f_wzl = new File(wzlPath);
+		File f_wzl = ResourceFiles.resolve(new File(wzlPath));
 		if(!f_wzl.exists()) return;
 		if(!f_wzl.isFile()) return;
 		if(!f_wzl.canRead()) return;

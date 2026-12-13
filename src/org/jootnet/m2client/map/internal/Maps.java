@@ -5,6 +5,7 @@ import java.util.HashMap;
 
 import org.jootnet.m2client.map.Map;
 import org.jootnet.m2client.util.BinaryReader;
+import org.jootnet.m2client.util.ResourceFiles;
 
 /**
  * 地图管理类<br>
@@ -55,7 +56,8 @@ public final class Maps {
 				if(!mapPath.endsWith(File.separator))
 					mapPath += File.separator;
 				mapPath += mapNo + ".map";
-				BinaryReader br_map = new BinaryReader(new File(mapPath));
+				File mapFile = ResourceFiles.requireFile(new File(mapPath));
+				BinaryReader br_map = new BinaryReader(mapFile);
 				MapInfo mapInfo = new MapInfo();
 				mapInfo.setWidth(br_map.readShortLE());
 				mapInfo.setHeight(br_map.readShortLE());

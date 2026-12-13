@@ -11,6 +11,7 @@ import java.util.Stack;
 
 import org.jootnet.m2client.texture.Texture;
 import org.jootnet.m2client.util.SDK;
+import org.jootnet.m2client.util.ResourceFiles;
 
 public final class Textures {
 
@@ -31,19 +32,19 @@ public final class Textures {
 			if(!libPath.endsWith(File.separator))
 				libPath += File.separator;
 			libPath += libName;
-			String wzlPath = SDK.changeFileExtension(libPath, "wzl");
+			String wzlPath = ResourceFiles.resolve(SDK.changeFileExtension(libPath, "wzl")).getPath();
 			WZL wzl = new WZL(wzlPath);
 			if(wzl.isLoaded()) {
 				libraries.put(libName, wzl);
 				return wzl;
 			}
-			String wisPath = SDK.changeFileExtension(libPath, "wis");
+			String wisPath = ResourceFiles.resolve(SDK.changeFileExtension(libPath, "wis")).getPath();
 			WIS wis = new WIS(wisPath);
 			if(wis.isLoaded()) {
 				libraries.put(libName, wis);
 				return wis;
 			}
-			String wilPath = SDK.changeFileExtension(libPath, "wil");
+			String wilPath = ResourceFiles.resolve(SDK.changeFileExtension(libPath, "wil")).getPath();
 			WIL wil = new WIL(wilPath);
 			if(wil.isLoaded()) {
 				libraries.put(libName, wil);
@@ -180,7 +181,9 @@ public final class Textures {
 	 * @see #getTextureFromCache(String, int)
 	 */
 	public static Texture getTextureImmediately(String dataFileName, int index) {
-		return get(dataFileName).tex(index);
+		ImageLibrary library = get(dataFileName);
+		if (library == null) return Texture.EMPTY;
+		return library.tex(index);
 	}
 	
 	/**
