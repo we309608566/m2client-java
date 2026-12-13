@@ -9,7 +9,6 @@ import org.jootnet.m2client.texture.Texture;
 import org.jootnet.m2client.util.BinaryReader;
 import org.jootnet.m2client.util.SDK;
 import org.jootnet.m2client.util.ResourceFiles;
-import org.jootnet.m2client.util.ResourceFiles;
 
 /**
  * 热血传奇2WIL图片库

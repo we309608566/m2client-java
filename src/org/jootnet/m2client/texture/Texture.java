@@ -1,6 +1,6 @@
 package org.jootnet.m2client.texture;
 
-import org.jootnet.m2client.util.IntIntPoint;
+import org.jootnet.m2client.util.IntPoint;
 
 import org.jootnet.m2client.util.SDK;
 
@@ -488,7 +488,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 */
-	public final void blendNormal(Texture tar, IntIntPoint loc, float alpha) {
+	public final void blendNormal(Texture tar, IntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -544,7 +544,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendNormal(Texture, IntPoint, float)
 	 */
-	public final void blendNormalTransparent(Texture tar, IntIntPoint loc, float alpha, byte r, byte g, byte b) {
+	public final void blendNormalTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -599,7 +599,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, IntIntPoint loc, float alpha) {
+	public final void blendAdd(Texture tar, IntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -653,7 +653,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendAddTransparent(Texture, IntPoint, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, IntIntPoint loc) {
+	public final void blendAdd(Texture tar, IntPoint loc) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -715,7 +715,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendAdd(Texture, IntPoint, float)
 	 */
-	public final void blendAddTransparent(Texture tar, IntIntPoint loc, float alpha, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -775,7 +775,7 @@ public final class Texture implements Cloneable {
 	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 * @see #blendAdd(Texture, IntPoint)
 	 */
-	public final void blendAddTransparent(Texture tar, IntIntPoint loc, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntPoint loc, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
