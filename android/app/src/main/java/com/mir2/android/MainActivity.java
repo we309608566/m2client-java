@@ -27,6 +27,7 @@ import java.io.File;
 public final class MainActivity extends Activity {
     private static final String ROOT="/storage/emulated/0/mir2";
     private GameSurface game;
+    private volatile boolean loadStarted;
     private TextView status;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -40,6 +41,7 @@ public final class MainActivity extends Activity {
         setContentView(root);
         checkStorageAndLoad();
     }
+    private boolean hasStorageAccess(){ if(Build.VERSION.SDK_INT>=30)return Environment.isExternalStorageManager(); if(Build.VERSION.SDK_INT>=23)return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)==android.content.pm.PackageManager.PERMISSION_GRANTED; return true; }
     private void checkStorageAndLoad() {
         if(Build.VERSION.SDK_INT>=30 && !Environment.isExternalStorageManager()) {
             status.setText("需要允许访问所有文件，以读取 /storage/emulated/0/mir2
@@ -53,10 +55,11 @@ public final class MainActivity extends Activity {
         loadMap();
     }
     @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==7)checkStorageAndLoad();}
-    @Override protected void onResume(){super.onResume();if(game!=null)game.resume();}
+    @Override protected void onResume(){super.onResume();if(game!=null)game.resume();if(game!=null && !loadStarted && hasStorageAccess()) loadMap();}
     @Override protected void onPause(){if(game!=null)game.pause();super.onPause();}
     @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);checkStorageAndLoad();}
     private void loadMap() {
+        if(loadStarted)return; loadStarted=true;
         status.setText("正在加载原生地图与素材…");
         new Thread(()->{
             File root=new File(ROOT);
@@ -67,7 +70,7 @@ public final class MainActivity extends Activity {
             Map map=Maps.get("0");
             if(map!=null)map.move(333,330);
             runOnUiThread(()->{
-                if(map==null)status.setText("地图加载失败：请检查 "+ROOT+" 下的 map/Map、data/Data 素材及地图编号 0");
+                if(map==null){loadStarted=false;status.setText("地图加载失败：请检查 "+ROOT+" 下的 map/Map、data/Data 素材及地图编号 0");}
                 else {status.setVisibility(View.GONE);game.setMap(map);}
             });
         },"Mir2-Map-Init").start();

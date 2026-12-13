@@ -1,6 +1,6 @@
 package org.jootnet.m2client.texture;
 
-import org.jootnet.m2client.util.IntPoint;
+import org.jootnet.m2client.util.IntIntPoint;
 
 import org.jootnet.m2client.util.SDK;
 
@@ -175,6 +175,7 @@ public final class Texture implements Cloneable {
 	public void copyTo(Texture that) {
 		if(this.pixels.length != that.pixels.length) return;
 		System.arraycopy(pixels, 0, that.pixels, 0, pixels.length);
+		that.dirty = true;
 	}
 	
 	/**
@@ -472,8 +473,8 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用普通的图像叠加方式<br>
 	 * 即直接使用目标rgb作为新图片的rgb<br>
-	 * 如果需要使用Overlay方式，则使用{@link #blendAdd(Texture, Point, float)}方式<br>
-	 * 如果需要支持透明色，则使用{@link #blendNormalTransparent(Texture, Point, float, byte, byte, byte)}
+	 * 如果需要使用Overlay方式，则使用{@link #blendAdd(Texture, IntPoint, float)}方式<br>
+	 * 如果需要支持透明色，则使用{@link #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)}
 	 * 此操作不改变目标图像数据，即使传递了alpha参数
 	 * 
 	 * @param tar
@@ -483,11 +484,11 @@ public final class Texture implements Cloneable {
 	 * @param alpha
 	 * 		目标图像透明度
 	 * 
-	 * @see #blendAdd(Texture, Point, float)
-	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
+	 * @see #blendAdd(Texture, IntPoint, float)
+	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 */
-	public final void blendNormal(Texture tar, IntPoint loc, float alpha) {
+	public final void blendNormal(Texture tar, IntIntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -522,7 +523,7 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用普通的图像叠加方式<br>
 	 * 即直接使用目标rgb作为新图片的rgb<br>
-	 * 如果需要使用Overlay方式，则使用{@link #blendAddTransparent(Texture, Point, float, byte, byte, byte)}方式<br>
+	 * 如果需要使用Overlay方式，则使用{@link #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)}方式<br>
 	 * 此操作不改变目标图像数据，即使传递了alpha参数<br>
 	 * 支持透明色，即如果目标坐标目标图片的颜色是给定值则忽略
 	 * 
@@ -539,11 +540,11 @@ public final class Texture implements Cloneable {
 	 * @param b
 	 * 		透明色分量
 	 * 
-	 * @see #blendAdd(Texture, Point, float)
-	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendNormal(Texture, Point, float)
+	 * @see #blendAdd(Texture, IntPoint, float)
+	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendNormal(Texture, IntPoint, float)
 	 */
-	public final void blendNormalTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
+	public final void blendNormalTransparent(Texture tar, IntIntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -583,8 +584,8 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用Overlay的图像叠加方式<br>
 	 * 即显卡的Add混合模式，在OpenGL里是glBlendFunc(GL_SRC_COLOR, GL_ONE)<br>
-	 * 如果需要使用普通方式，则使用{@link #blendNormal(Texture, Point, float)}方式<br>
-	 * 如需支持透明色，则使用{@link #blendNormalTransparent(Texture, Point, float, byte, byte, byte)}
+	 * 如果需要使用普通方式，则使用{@link #blendNormal(Texture, IntPoint, float)}方式<br>
+	 * 如需支持透明色，则使用{@link #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)}
 	 * 此操作不改变目标图像数据，即使传递了alpha参数
 	 * 
 	 * @param tar
@@ -594,11 +595,11 @@ public final class Texture implements Cloneable {
 	 * @param alpha
 	 * 		目标图像透明度
 	 * 
-	 * @see #blendNormal(Texture, Point, float)
-	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendAddTransparent(Texture, Point, float, byte, byte, byte)
+	 * @see #blendNormal(Texture, IntPoint, float)
+	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendAddTransparent(Texture, IntPoint, float, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, IntPoint loc, float alpha) {
+	public final void blendAdd(Texture tar, IntIntPoint loc, float alpha) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -639,8 +640,8 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用Overlay的图像叠加方式<br>
 	 * 即显卡的Add混合模式，在OpenGL里是glBlendFunc(GL_SRC_COLOR, GL_ONE)<br>
-	 * 如果需要使用普通方式，则使用{@link #blendNormal(Texture, Point, float)}方式<br>
-	 * 如需支持透明色，则使用{@link #blendNormalTransparent(Texture, Point, float, byte, byte, byte)}
+	 * 如果需要使用普通方式，则使用{@link #blendNormal(Texture, IntPoint, float)}方式<br>
+	 * 如需支持透明色，则使用{@link #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)}
 	 * 此操作不改变目标图像数据，即使传递了alpha参数
 	 * 
 	 * @param tar
@@ -648,11 +649,11 @@ public final class Texture implements Cloneable {
 	 * @param loc
 	 * 		图像叠加起始坐标
 	 * 
-	 * @see #blendNormal(Texture, Point, float)
-	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendAddTransparent(Texture, Point, byte, byte, byte)
+	 * @see #blendNormal(Texture, IntPoint, float)
+	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendAddTransparent(Texture, IntPoint, byte, byte, byte)
 	 */
-	public final void blendAdd(Texture tar, IntPoint loc) {
+	public final void blendAdd(Texture tar, IntIntPoint loc) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -693,7 +694,7 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用Overlay的图像叠加方式<br>
 	 * 即显卡的Add混合模式，在OpenGL里是glBlendFunc(GL_SRC_COLOR, GL_ONE)<br>
-	 * 如果需要使用普通方式，则使用{@link #blendNormalTransparent(Texture, Point, float, byte, byte, byte)}方式<br>
+	 * 如果需要使用普通方式，则使用{@link #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)}方式<br>
 	 * 此操作不改变目标图像数据，即使传递了alpha参数<br>
 	 * 支持透明色，即如果目标坐标目标图片的颜色是给定值则忽略
 	 * 
@@ -710,11 +711,11 @@ public final class Texture implements Cloneable {
 	 * @param b
 	 * 		透明色B分量
 	 * 
-	 * @see #blendNormal(Texture, Point, float)
-	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendAdd(Texture, Point, float)
+	 * @see #blendNormal(Texture, IntPoint, float)
+	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendAdd(Texture, IntPoint, float)
 	 */
-	public final void blendAddTransparent(Texture tar, IntPoint loc, float alpha, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntIntPoint loc, float alpha, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
@@ -756,7 +757,7 @@ public final class Texture implements Cloneable {
 	 * 将一副目标图像混合到当前图像上<br>
 	 * 使用Overlay的图像叠加方式<br>
 	 * 即显卡的Add混合模式，在OpenGL里是glBlendFunc(GL_SRC_COLOR, GL_ONE)<br>
-	 * 如果需要使用普通方式，则使用{@link #blendNormalTransparent(Texture, Point, float, byte, byte, byte)}方式<br>
+	 * 如果需要使用普通方式，则使用{@link #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)}方式<br>
 	 * 支持透明色，即如果目标坐标目标图片的颜色是给定值则忽略
 	 * 
 	 * @param tar
@@ -770,11 +771,11 @@ public final class Texture implements Cloneable {
 	 * @param b
 	 * 		透明色B分量
 	 * 
-	 * @see #blendNormal(Texture, Point, float)
-	 * @see #blendNormalTransparent(Texture, Point, float, byte, byte, byte)
-	 * @see #blendAdd(Texture, Point)
+	 * @see #blendNormal(Texture, IntPoint, float)
+	 * @see #blendNormalTransparent(Texture, IntPoint, float, byte, byte, byte)
+	 * @see #blendAdd(Texture, IntPoint)
 	 */
-	public final void blendAddTransparent(Texture tar, IntPoint loc, byte r, byte g, byte b) {
+	public final void blendAddTransparent(Texture tar, IntIntPoint loc, byte r, byte g, byte b) {
 		if(empty()) return;
 		if(tar.empty()) return;
 		synchronized (proc_locker) {
