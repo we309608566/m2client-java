@@ -44,8 +44,7 @@ public final class MainActivity extends Activity {
     private boolean hasStorageAccess(){ if(Build.VERSION.SDK_INT>=30)return Environment.isExternalStorageManager(); if(Build.VERSION.SDK_INT>=23)return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)==android.content.pm.PackageManager.PERMISSION_GRANTED; return true; }
     private void checkStorageAndLoad() {
         if(Build.VERSION.SDK_INT>=30 && !Environment.isExternalStorageManager()) {
-            status.setText("需要允许访问所有文件，以读取 /storage/emulated/0/mir2
-点击此处打开授权设置");
+            status.setText("需要允许访问所有文件，以读取 /storage/emulated/0/mir2\\n点击此处打开授权设置");
             status.setOnClickListener(v->{try { Intent i=new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:"+getPackageName())); startActivity(i); } catch(Exception e){startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));}});
             return;
         }
