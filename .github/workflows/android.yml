@@ -5,6 +5,8 @@ on:
   pull_request:
     branches: [ master ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -32,7 +34,15 @@ jobs:
           gradle --version || true
           cd android
           gradle --no-daemon assembleDebug
-      - name: Publish APK
+      - name: Publish direct APK release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v0.0.1-build-${{ github.run_number }}
+          name: Android APK v0.0.1 build ${{ github.run_number }}
+          prerelease: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK artifact (fallback)
         uses: actions/upload-artifact@v4
         with:
           name: m2client-android-apk
